@@ -12,7 +12,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeoutException;
+import javafx.application.Platform;
 import javafx.event.Event;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -51,6 +53,9 @@ abstract class WorksheetHarness {
   static final Path SCREENSHOTS = Path.of("build", "ui-screenshots");
   static final boolean MAC =
       System.getProperty("os.name").toLowerCase(Locale.ROOT).startsWith("mac");
+
+  /** The pulses in a row a layout stays the same for before it counts as settled. */
+  static final int SETTLED_PULSES = 4;
 
   protected Stage stage;
   protected Path directory;
@@ -134,6 +139,50 @@ abstract class WorksheetHarness {
 
   protected static void waitUntil(long seconds, Callable<Boolean> onFx) throws Exception {
     WaitForAsyncUtils.waitFor(seconds, SECONDS, () -> get(onFx));
+  }
+
+  /** Waits for the scene's next pulse to have laid the window out. */
+  protected void nextPulse() throws Exception {
+    CountDownLatch pulse = new CountDownLatch(1);
+    fx(
+        () -> {
+          Runnable[] once = new Runnable[1];
+          once[0] =
+              () -> {
+                stage.getScene().removePostLayoutPulseListener(once[0]);
+                pulse.countDown();
+              };
+          stage.getScene().addPostLayoutPulseListener(once[0]);
+          Platform.requestNextPulse();
+        });
+    assertThat(pulse.await(10, SECONDS)).as("a pulse within 10 s").isTrue();
+  }
+
+  /**
+   * Waits until the window's layout has stopped changing: until a shape read on the FX thread after
+   * a pulse (sizes, bounds, whatever the test goes on to use) has been the same for {@link
+   * #SETTLED_PULSES} pulses in a row, for about 10 s at most. One pass does not always lay a change
+   * out for good. Showing the canvas raises the window's least width in a later runnable ({@code
+   * WorksheetWindow}'s fit), and on a screen narrower than that width (a CI runner's at 1024 px)
+   * the stage is then resized and the window laid out again, after the first pass has already given
+   * every node a size: a test that reads a size or places a pointer straight after such a change
+   * waits here first. A runnable the change had queued has run by the first read, since the wait
+   * for a pulse joins the FX thread's queue behind it; what the wait cannot know is when the
+   * platform answers a resize, which is why it asks for several quiet pulses.
+   */
+  protected void layoutSettled(Callable<?> shape) throws Exception {
+    long deadline = System.nanoTime() + SECONDS.toNanos(10);
+    Object last = null;
+    int same = 0;
+    while (same < SETTLED_PULSES) {
+      nextPulse();
+      Object now = get(shape);
+      same = now.equals(last) ? same + 1 : 1;
+      last = now;
+      if (same < SETTLED_PULSES && System.nanoTime() > deadline) {
+        throw new TimeoutException("the layout has not settled: " + last);
+      }
+    }
   }
 
   /**

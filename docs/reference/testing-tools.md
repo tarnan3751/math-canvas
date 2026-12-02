@@ -210,6 +210,18 @@ which is expected.
   `WaitForAsyncUtils.asyncFx` and `waitFor`, and waits for the worker's results with `waitFor` on
   a condition read on the FX thread (30 s budgets). The rendering pipeline is the platform's real
   one (`prism.order` is not set).
+- **Waiting for the layout.** One pass does not always lay a change out for good, so a test that
+  reads a size or places a pointer straight after a change to the window's layout first calls the
+  harness's `layoutSettled(shape)`, which reads `shape` on the FX thread after each pulse
+  (`nextPulse()`) until it has been the same for four pulses in a row (about 10 s at most).
+  Showing the canvas is the case that needs it: `WorksheetWindow` fits the stage's least width to
+  the columns in a later runnable, about 1152 px with the canvas beside the worksheet, and on a
+  narrower screen (the macOS CI runner's is 1024 px wide) the stage is then resized and laid out a
+  second time, after the first pass has given the canvas view a size.
+  `CanvasModeTest.showCanvas()` waits for the stage's and the scene's sizes, the stage's least
+  width, the view's bounds and its viewport to settle; without the wait the first assertion on the
+  viewport or the trace readout failed there about every second run. The wait is a quiet period,
+  not a known end: it cannot tell when the platform has answered a resize.
 - **Screenshots.** A test writes its screenshots as PNG under its module's `build/ui-screenshots/`
   (in `canvas`, `CanvasViewTest` writes `canvas-grid-light.png` and `canvas-grid-dark.png`, and
   `CanvasBenchmarkTest` `canvas-benchmark.png` with its figures in `canvas-benchmark.txt`; in `app`,
