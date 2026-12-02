@@ -99,6 +99,18 @@ class CanvasModeTest extends WorksheetHarness {
   void showCanvas() throws Exception {
     fx(() -> ((ToggleButton) stage.getScene().lookup("#toggle-canvas")).fire());
     waitUntil(10, () -> view().getScene() != null && view().getWidth() > 1);
+    // the window fits its least width to the canvas after the first pass, and on a narrow screen
+    // that resizes the stage and the view with it: nothing is read or pointed at before then
+    layoutSettled(
+        () ->
+            List.of(
+                stage.getMinWidth(),
+                stage.getWidth(),
+                stage.getHeight(),
+                stage.getScene().getWidth(),
+                stage.getScene().getHeight(),
+                view().localToScene(view().getLayoutBounds()),
+                view().getViewport()));
     waitUntil(10, () -> document().state().viewport().equals(view().getViewport()));
   }
 
@@ -222,21 +234,8 @@ class CanvasModeTest extends WorksheetHarness {
    * does not run the post-layout pulse in which the view paints its layers.
    */
   void painted() throws Exception {
-    for (int k = 0; k < 2; k++) {
-      java.util.concurrent.CountDownLatch pulse = new java.util.concurrent.CountDownLatch(1);
-      fx(
-          () -> {
-            Runnable[] once = new Runnable[1];
-            once[0] =
-                () -> {
-                  stage.getScene().removePostLayoutPulseListener(once[0]);
-                  pulse.countDown();
-                };
-            stage.getScene().addPostLayoutPulseListener(once[0]);
-            javafx.application.Platform.requestNextPulse();
-          });
-      assertThat(pulse.await(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
-    }
+    nextPulse();
+    nextPulse();
   }
 
   /** Writes a snapshot of one node under the screenshots directory. */

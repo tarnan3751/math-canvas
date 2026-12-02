@@ -4426,7 +4426,7 @@ its exceeded count and minimal step are `FAILED` ("odesolve did not finish: …"
 **The value.** A matrix of rows `[t, y₁(t), …]` (the unknowns, not their derivatives) for a grid,
 the first unknown's value or a vector of the unknowns' for one point, each entry a `Real` rounded
 to the session's digits but at most `NumericOde.DIGITS` (16). The statement is marked numeric.
-Hipparchus ODE (`hipparchus-ode` 4.0.3) is the automatic module `hipparchus.ode`, named by the
+Hipparchus ODE (`hipparchus-ode` 4.1) is the automatic module `hipparchus.ode`, named by the
 build's transform as Core is (`docs/reference/testing-tools.md`, **Jars without a module name**); of
 it only `org.hipparchus.ode`, its `nonstiff` and `sampling` packages and its `LocalizedODEFormats`
 are used.
