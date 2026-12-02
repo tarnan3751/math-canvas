@@ -58,8 +58,8 @@ itself, each with `isTransitive = false`.
 holds a `module-info.class` or names its automatic module in the manifest
 (`Automatic-Module-Name`); any other jar goes on the classpath, where a named module cannot read
 it, so `requires hipparchus.core` in `engine` would not compile although the JDK itself would take
-`hipparchus-core-4.0.3.jar` as the automatic module `hipparchus.core`. Hipparchus ships neither,
-in Core or in ODE (`hipparchus-ode-4.0.3.jar`, the module `hipparchus.ode` since Phase 7).
+`hipparchus-core-4.1.jar` as the automatic module `hipparchus.core`. Hipparchus ships neither,
+in Core or in ODE (`hipparchus-ode-4.1.jar`, the module `hipparchus.ode` since Phase 7).
 `mathcanvas.java-conventions` therefore registers an artifact transform, `AutomaticModuleName`
 (`build-logic/src/main/kotlin/`), on every resolvable configuration: a jar whose file name starts
 with a listed prefix is copied with `Automatic-Module-Name` added to its manifest and every other
