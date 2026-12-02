@@ -11,7 +11,7 @@ testfx = "4.0.18"
 jackson = "2.22.4"
 hipparchus = "4.0.3"
 commonsGeometry = "1.0"
-commonmark = "0.31.0"
+commonmark = "0.33.0"
 
 [libraries]
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
