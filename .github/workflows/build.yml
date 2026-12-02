@@ -3,7 +3,8 @@
 # the documentation site (./gradlew :docs:site);
 # not the wall-clock performance tests (perfTest), whose budgets assume an idle development
 # machine and which the full gate checks at landing; then the UI tests (tools/ui_tests.sh),
-# which open a real window, with their screenshots kept as an artifact per platform.
+# which open a real window, with their screenshots kept as an artifact per platform and, when a
+# test fails, the test reports too.
 name: build
 
 on:
@@ -85,3 +86,12 @@ jobs:
           path: |
             canvas/build/ui-screenshots/**
             app/build/ui-screenshots/**
+      # A failing UI test's assertion message and stack trace are only in the test report.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: ui-test-reports-${{ matrix.os }}
+          path: |
+            **/build/test-results/uiTest/**
+            **/build/reports/tests/uiTest/**
+          if-no-files-found: ignore
