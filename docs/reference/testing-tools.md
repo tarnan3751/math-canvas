@@ -5,7 +5,7 @@ packaging work. Read `CLAUDE.md` first; this file assumes its **Commands**.
 
 ## The build
 
-Gradle 9.8.1 through the committed wrapper (`./gradlew`; never a system Gradle), Kotlin DSL
+Gradle 9.9.3 through the committed wrapper (`./gradlew`; never a system Gradle), Kotlin DSL
 everywhere.
 
 - **`settings.gradle.kts`** includes the five modules (`engine`, `render`, `canvas`, `app`,
