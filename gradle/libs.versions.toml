@@ -9,7 +9,7 @@ googleJavaFormat = "1.36.1"
 jlink = "4.1.1"
 testfx = "4.0.18"
 jackson = "2.23.0"
-hipparchus = "4.1"
+hipparchus = "5.0"
 commonsGeometry = "1.0"
 commonmark = "0.33.0"
 
